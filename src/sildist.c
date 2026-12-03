@@ -1,5 +1,10 @@
 /* Donated by Francois Romain */
 
+#include <stddef.h>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
+
 #include <Rmath.h>  /* fmax2() */
 #include <R_ext/Boolean.h>
 
@@ -21,23 +26,47 @@ void sildist(double *d,		/* distance : in matrix or dist format; i.e.,
     Rboolean computeSi ; /* do we compute si[i] */
     double ai, bi ;
 
-    for(i = 0, l = 0; i < *n; i++) {
-	ci = clustering[i] - 1;
-	counts[ci]++;
+#ifdef _OPENMP
+    const int parallel = *n >= 1024 && omp_get_max_threads() > 1;
+    if (parallel) {
+        for (i = 0; i < *n; ++i)
+            ++counts[clustering[i] - 1];
 
-	if(*ismat)
-	    l = (*n)*i + i+1;
+        /* Assign each output row to one worker. Visit the other subjects
+           in ascending order, just as the triangular traversal does. */
+        #pragma omp parallel for schedule(static)
+        for (int row = 0; row < *n; ++row) {
+            double *sums = diC + (size_t) row * *k;
+            size_t index = *ismat || row == 0 ? (size_t) row : (size_t) (row - 1);
+            for (int col = 0; col < row; ++col) {
+                sums[clustering[col] - 1] += d[index];
+                index += *ismat ? (size_t) *n : (size_t) (*n - col - 2);
+            }
+            index = *ismat ? (size_t) *n * row + row + 1 :
+                (size_t) row * (2 * (size_t) *n - row - 1) / 2;
+            for (int col = row + 1; col < *n; ++col)
+                sums[clustering[col] - 1] += d[index++];
+        }
+    } else
+#endif
+    {
+        for(i = 0, l = 0; i < *n; i++) {
+            ci = clustering[i] - 1;
+            counts[ci]++;
 
-	for(j = i+1; j < *n; j++, l++) {
-	    int cj = clustering[j]-1;
-	    /* TODO:  d_ij += dist(x_i, x_j) -- computed "on the fly",
-	     * ----           but not stored in a length n(n-1)/2 = O(n^2)
-	     *        distance object */
-	    diC[(*k)*i + cj] += d[l];
-	    diC[(*k)*j + ci] += d[l];
-	}
+            if(*ismat)
+                l = (*n)*i + i+1;
+
+            for(j = i+1; j < *n; j++, l++) {
+                int cj = clustering[j]-1;
+                /* TODO:  d_ij += dist(x_i, x_j) -- computed "on the fly",
+                 * ----           but not stored in a length n(n-1)/2 = O(n^2)
+                 *        distance object */
+                diC[(*k)*i + cj] += d[l];
+                diC[(*k)*j + ci] += d[l];
+            }
+        }
     }
-
 
     for(i = 0; i < *n; i++) {
 	int ki = (*k)*i;
