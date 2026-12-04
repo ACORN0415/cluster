@@ -1,5 +1,7 @@
 # cluster
 
+[한국어](README.ko.md)
+
 ## Performance work in this fork
 
 Based on the CRAN Git mirror of cluster 2.1.8.3. Set `OMP_NUM_THREADS=8` before starting R to try the OpenMP build. The implementation matched the packed-distance and matrix results on the tested cases. It offered no consistent performance improvement on these workloads.
@@ -34,4 +36,4 @@ Results matched in all 3 cases. Equality checks cover return values, attributes 
 
 The expanded path reads packed or matrix distances directly and gives workers bounded row-tile scratch space. For 4,200 observations with distances precomputed, the first modification took 125.6 ms and the expanded path took 12.3 ms.
 
-[Project benchmarks](https://github.com/ACORN0415/r-package-performance#확장-검증)
+[Project benchmarks](https://github.com/ACORN0415/r-package-performance#expanded-validation)
