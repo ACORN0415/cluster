@@ -78,7 +78,10 @@ static const R_CMethodDef CEntries[]  = {
     {NULL, NULL, 0}
 };
 
+extern SEXP cl_silhouette_block(SEXP, SEXP, SEXP, SEXP);
+
 static const R_CallMethodDef CallEntries[] = {
+    CALLDEF(cl_silhouette_block, 4),
     CALLDEF(cl_Pam, 13),
     {NULL, NULL, 0}
 };

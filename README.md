@@ -29,3 +29,9 @@ Times cover silhouette calculations on an already constructed packed distance ob
 
 Results matched in all 3 cases. Equality checks cover return values, attributes and warning messages. Numeric comparisons allow a relative tolerance of 1e-12 when values are not identical.
 <!-- fork-validation: end -->
+
+## Expanded optimization
+
+The expanded path reads packed or matrix distances directly and gives workers bounded row-tile scratch space. For 4,200 observations with distances precomputed, the first modification took 125.6 ms and the expanded path took 12.3 ms.
+
+[Project benchmarks](https://github.com/ACORN0415/r-package-performance#확장-검증)
